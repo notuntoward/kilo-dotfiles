@@ -52,6 +52,12 @@ the blocker and ask for access; do not claim equivalent verification elsewhere.
 ## Efficient task workflow
 
 This section governs workflow/check frequency; domain safety rules below still apply.
+
+Retrieve the smallest evidence that can settle the question: use symbol/reference
+lookup or a narrow search first, then inspect the relevant range or diff hunk.
+Reuse unchanged evidence and broaden only when needed. Return compact check
+results with the command and exit status; never filter output in a way that hides
+failure.
 - Classify the actual diff first. Docs/instructions-only: review text, links and
   relevant render/format checks; no application builds, tests, browser runs,
   dependency installs or consumer sweeps unless a declared documentation check needs them.
@@ -195,6 +201,12 @@ a guess. Remove temporary diagnostics after they answer the question.
 
 ### Targeted logs and Obsidian console probes
 
+- Prefer existing, authorized read-only app commands or automation tools when they
+  can observe the target reliably. Run a bounded probe yourself and return the
+  relevant result instead of asking the user to copy output. Use UI driving when
+  the UI itself is under test or it avoids unnecessary user work. If target window
+  or focus is ambiguous, do not send keystrokes or scripts to a live app; fail
+  safely or request one bounded action.
 - Use the smallest diagnostic with a unique greppable marker and decision inputs.
   Build/fingerprint runtime-loaded code before requesting reload/reproduction.
   Ask for one bounded action/output, and read it yourself when possible.
@@ -364,6 +376,12 @@ environment bypasses, direct hook bypasses or weaken hooks.
 Detect once per session with printf 'shell=%s\n' "$BASH_VERSION". In Bash, use
 POSIX commands directly, not bash -c wrappers. Never use bare bash on Windows
 (it may resolve to WSL).
+
+Use the shell configured for the current harness. In Copilot, call `direct_git_bash`
+when exposed; if it is deferred, discover that exact tool once and reuse it while
+available. Other harnesses use their native shell settings; use a shared Git Bash
+tool only when a harness has no qualifying native setting. Do not add competing
+shell tools where a native direct Git Bash shell already works.
 
 Never author/run PowerShell cmdlets, scripts, .ps1, powershell/pwsh or
 -EncodedCommand, on ANY platform. Use file tools, Node or POSIX commands
@@ -600,6 +618,24 @@ workflow and lockfiles, such as `pyproject.toml`, `requirements*.txt`,
   type checker, and relevant tests when available.
 - Do not declare success based only on syntax checking, importing a module, or
   a partial test run unless that limitation is explicitly stated.
+
+## Rule: Python notebooks
+
+Apply when working with Jupyter, marimo, or other executable notebooks.
+
+- Use the repository's existing interpreter, dependency manager, notebook tools,
+  and documented execution or test path. Prefer focused tests or programmatic
+  inspection over driving an editor.
+- Identify relevant Jupyter cells by ID or a short source anchor. Summarize the
+  relevant output or error instead of dumping notebook JSON, embedded images, or
+  unrelated cells.
+- Distinguish a fresh execution from the user's live kernel or session. For
+  marimo, inspect the relevant cell or function and its dependencies and use the
+  established execution path. Do not rerun side-effectful cells, overwrite saved
+  outputs, or restart a live session without explicit authorization.
+- Add a helper only when repeated reads demonstrate a real bottleneck. Do not
+  blanket-convert notebooks, split their files, add an indexer, or change
+  dependency management without a separate reason and authorization.
 
 ## Rule: Completion checks
 
