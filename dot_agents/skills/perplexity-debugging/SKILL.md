@@ -54,9 +54,10 @@ Do not ask the user to publish a private thread.
 
 ## Anonymous live procedure
 
-1. Confirm the URL is a user-approved thread under `https://www.perplexity.ai/search/`
-   or `/page/` (the bare `perplexity.ai` host is also accepted). Remove tracking
-   queries/fragments; never accept credentials in a URL.
+1. Confirm the URL is a user-approved public thread under `https://www.perplexity.ai/search/`,
+   `/page/`, or `/session/` (the bare `perplexity.ai` host is also accepted).
+   Only `/session/` URLs may include `?view=thread`; remove other queries and
+   fragments, and never accept credentials in a URL.
 2. Verify the harness locally:
 
    ```bash
