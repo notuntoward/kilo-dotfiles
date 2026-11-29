@@ -58,6 +58,9 @@ lookup or a narrow search first, then inspect the relevant range or diff hunk.
 Reuse unchanged evidence and broaden only when needed. Return compact check
 results with the command and exit status; never filter output in a way that hides
 failure.
+- Aim for less than 16 KB per command result. Check diff statistics first, then
+  read one affected file or hunk at a time; use targeted `rg` sections for guides,
+  while still reading the exact applicable instructions required by preflight.
 - Classify the actual diff first. Docs/instructions-only: review text, links and
   relevant render/format checks; no application builds, tests, browser runs,
   dependency installs or consumer sweeps unless a declared documentation check needs them.
@@ -74,7 +77,10 @@ failure.
   different failure, or a test-runner/infrastructure error must remain a failure.
   Never mask failures from ordinary checks.
 - Record command, checkout, result and relevant input/artifact identity in session
-  state, not new repository cache files. Invalidate only affected evidence when its
+  state or the machine-local `check-ledger.cjs`, not repository cache files.
+  For ledger reuse, verify the recorded command and declare external inputs and
+  runtime artifacts; do not reuse checks with uncaptured inputs or side effects.
+  Invalidate only affected evidence when its
   inputs change; never invent a pass or skip a newly affected behavioral check.
 - Batch independent reads and Git probes across checkouts. Review only affected
   diffs and guide sections; do not re-audit unchanged code for publication or
@@ -121,6 +127,14 @@ dependency when relevant.
 Keep code changes focused on the requested behavior. Preserve existing code and
 formatting; do not re-indent files or run broad formatters unless requested or
 required for correctness.
+
+For publication, "commit and push all" includes task-related changes in the
+current checkout and contract-peer repositories only when their pending diffs
+are demonstrably part of this task. Exclude unrelated dirty changes. An
+`inventory.mjs impact` Required checks list sets validation scope, not commit
+scope. Do not ask when the relationship is clear; leave ambiguous or unrelated
+changes untouched and ask when scope or branch is uncertain. Bare "commit and
+push" without "all" applies to the current checkout only.
 
 ## Rule: Updating these global rules
 
@@ -217,6 +231,9 @@ a guess. Remove temporary diagnostics after they answer the question.
 - State preconditions; transient menus/hover state often disappear on console
   focus, so inspect persistent equivalents. Explain how each result decides the
   next step. Do not request a manual console check just for convenience.
+- Keep each probe bounded to the active question: return a small object with
+  relevant window, view and decision inputs, not a DOM dump or unrelated data.
+  Prefer one discriminating read-only probe; escalate only if it cannot decide.
 - Plugin console output appears in MAIN-window DevTools even for pop-out work.
   A frozen window cannot open DevTools or execute a new console snippet.
 - Fall back to code logging for timing/order or paths leaving no persistent state.
@@ -323,6 +340,8 @@ immutable commit/message; inspect only new or changed payloads on the next step.
 If existing attribution blocks publication, stop; never rewrite history without
 explicit authorization. Local hooks/GitHub enforce this policy; never bypass,
 disable, weaken or fake their checks.
+In final reports identify the configured identity and its config origin per
+repository without printing email addresses.
 
 ## Rule: Protected default-branch publication
 
@@ -362,14 +381,19 @@ every Git command. A hook pass does not replace literal-message inspection.
 - Never collapse distinct bullets/paragraphs to evade a rejection, omit material
   changes or confuse tracked-file CRLF/LF policy with message structure.
 - Use `node ~/.config/kilo/tools/commit.cjs` with separate `--subject`,
-  `--overview` and `--bullet` arguments and `--commit` for every commit. Never
-  invoke `git commit` directly or use a fallback. Do not inspect the helper's
-  output; check only its exit status. If it fails or is unavailable, stop and
-  report failure.
+  `--overview` and `--bullet` arguments. First use `--print-message` to inspect
+  the exact rendered message; use `--commit` for every commit. Never invoke
+  `git commit` directly or use a fallback. Check its exit status and concise
+  report; if it fails or is unavailable, stop and report failure.
 
 Before commit, inspect the exact message line by line, staged scope and identities,
 and confirm the command contains no hook/signing bypass. Never use --no-verify,
 environment bypasses, direct hook bypasses or weaken hooks.
+
+For routine topic-branch publication, `node ~/.config/kilo/tools/publish.cjs`
+can plan or guard pushes. It does not replace the agent's scope, literal-message,
+identity, hook, required-check or attribution review. Its default-branch refusal
+leaves the protected-default admin workflow above to the agent.
 
 ## Rule: Shell selection and command-line safety
 
@@ -884,34 +908,8 @@ around them.
 
 Apply this rule when a git push fails with an `EPERM`/`unlink` on a native
 binary inside `node_modules`, or when `npm test`/`npm run build` cannot find
-`vitest` after a failed `npm ci`.
-
-On Windows, `npm ci` wipes `node_modules` and re-links native binaries such as
-`@esbuild/win32-arm64/esbuild.exe`. Antivirus/EDR commonly holds those binaries
-open, so `npm ci` fails with `EPERM ... unlink ... esbuild.exe` and the `set -e`
-hook aborts the push even though the code is fine. Worse, the failed `npm ci`
-has usually already pruned `node_modules`, so `vitest`/`eslint` are then missing
-and a later `npm test` reports the binary "not recognized".
-
-When this happens:
-
-- Treat the push failure as a local hook/environment problem, not a code
-  problem. Do not blame the commit.
-- Restore dependencies with `npm install` (non-strict) rather than `npm ci`.
-  `npm install` reuses the existing tree and avoids re-linking the locked
-  binary, so it usually completes.
-- Re-run `npm test` to confirm the code is actually green before pushing.
-
-For git hooks you control (e.g. a `pre-push` that mirrors CI), prefer running
-`npm test` directly against the already-installed `node_modules` instead of
-`npm ci`. CI still runs `npm ci` strictly on every push, so the strictness
-guarantee is preserved without risking the EPERM on the developer's machine.
-
-### What NOT to do
-
-- Do not keep a local hook that runs `npm ci` on every push on Windows — it
-  will intermittently block pushes due to the locked native binary.
-- Do not conclude the commit is broken just because the hook's `npm ci` hit an
-  EPERM. The fix is `npm install`, then retry the push.
-- Do not reach for `--legacy-peer-deps`/`--force` to get past the EPERM; that
-  addresses the wrong failure (a lock, not a peer conflict).
+`vitest` after a failed `npm ci`. Read the on-demand guide
+`~/.config/kilo/guides/windows-npm-ci.md`. Restore dependencies with
+`npm install`, then rerun the tests before retrying; do not bypass hooks or use
+`--legacy-peer-deps`/`--force` for a file lock. Do not blame the commit without
+evidence.

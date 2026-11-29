@@ -96,22 +96,23 @@ function discoverBashExecutable() {
   const candidates = [];
   const override = process.env.COPILOT_POSIX_BASH;
   if (override) candidates.push(resolveCommand(override));
-  candidates.push(...findExecutablesOnPath("bash"));
 
   if (process.platform === "win32") {
+    for (const root of [
+      process.env.GIT_INSTALL_ROOT,
+      process.env.ProgramW6432 && join(process.env.ProgramW6432, "Git"),
+      process.env.ProgramFiles && join(process.env.ProgramFiles, "Git"),
+      process.env.LOCALAPPDATA && join(process.env.LOCALAPPDATA, "Programs", "Git"),
+    ].filter(Boolean)) candidates.push(...bashCandidatesUnder(root));
     for (const gitExecutable of findExecutablesOnPath("git")) {
       for (const root of ancestorDirectories(gitExecutable)) {
         candidates.push(...bashCandidatesUnder(root));
       }
     }
     const installRoots = [
-      process.env.GIT_INSTALL_ROOT,
       process.env.MSYS2_ROOT,
       process.env.CYGWIN_ROOT,
       process.env.COPILOT_POSIX_ROOT,
-      process.env.ProgramW6432 && join(process.env.ProgramW6432, "Git"),
-      process.env.ProgramFiles && join(process.env.ProgramFiles, "Git"),
-      process.env.LOCALAPPDATA && join(process.env.LOCALAPPDATA, "Programs", "Git"),
     ].filter(Boolean);
     for (const root of installRoots) candidates.push(...bashCandidatesUnder(root));
   } else {
@@ -122,6 +123,7 @@ function discoverBashExecutable() {
     }
   }
 
+  candidates.push(...findExecutablesOnPath("bash"));
   for (const candidate of unique(candidates.filter(Boolean))) {
     const executable = resolveCommand(candidate);
     if (executable && !isWslBashLauncher(executable)) return executable;

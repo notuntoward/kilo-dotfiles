@@ -161,9 +161,10 @@ tool-neutral; it requires a direct POSIX-capable shell tool without naming or
 depending on a Copilot-specific API.
 
 The extension is multiplatform. On macOS and Linux it uses Bash discovered from
-the native environment and PATH. On Windows it discovers an adequate Git, MSYS,
-Cygwin, or other compatible Bash from PATH, the `git` executable location, and
-standard environment roots; it explicitly avoids the Windows WSL `bash.exe`
+the native environment and PATH. On Windows it prefers Git for Windows in
+standard installation roots, then discovers an adequate Git, MSYS, Cygwin, or
+other compatible Bash from the `git` executable location, environment roots
+and PATH; it explicitly avoids the Windows WSL `bash.exe`
 launcher. It prepends the discovered distribution utility directories only
 when they exist. Set `COPILOT_POSIX_BASH` to an absolute Bash path to override
 discovery on any platform.
@@ -184,6 +185,30 @@ explicit diagnostic instead of falling back to PowerShell.
 Other consumers of the dotfile repository should port or configure only the
 capabilities their host supports; installing this extension under `.copilot` is
 not a cross-harness plugin mechanism.
+
+The configured Kilo Git Bash path was checked on Windows. The Copilot extension
+change still needs a fresh Copilot session check of its resolved shell and
+nonempty `BASH_VERSION`; Delta, Gemini and OpenCode have not been verified here.
+Do not register a duplicate shared shell tool when a harness has a qualifying
+native direct-shell configuration.
+
+### VS Code publication skills
+
+[VS Code documents personal skills](https://code.visualstudio.com/docs/agent-customization/agent-skills)
+but does not guarantee that a personal skill with the same name overrides a
+plugin skill; duplicate names can both appear. No stable file-based override for
+the bundled `/commit` and `/sync` skills has been verified, so chezmoi does not
+modify plugin files or pretend to replace them.
+
+As a one-time manual option, use **Chat: Open Customizations** to copy or create
+a user skill and select that specific skill in a fresh session. Have it defer to
+the global rules and publication helper, rather than duplicating commit format.
+Verify which skill actually runs. VS Code's
+[Settings Sync](https://code.visualstudio.com/docs/configure/settings-sync)
+documents syncing user prompt files and Local agent instructions under
+**Prompts and Instructions**, not plugin-skill overrides. Prompt files run in
+Local chat, not the Copilot harness; do not treat Settings Sync as proof that a
+Copilot skill override is installed or active.
 
 ### Update all agent rule copies with one command
 
@@ -542,6 +567,8 @@ installed into `~/.config/kilo/` by `chezmoi apply`.
 | `hooks/ai-attribution.cjs` | Shared attribution policy for local hooks and GitHub PR checks | Node.js |
 | `hooks/pre-push` | Checks introduced commit messages, then preserves the Git LFS hook | POSIX shell, Node.js and Git LFS |
 | `tools/commit.cjs` | Previews and commits staged changes with a validated structured message | Node.js and Bash |
+| `tools/check-ledger.cjs` | Runs checks and conservatively fingerprints reusable local results | Node.js, Git, npm and Bash |
+| `tools/publish.cjs` | Plans and guards upstream topic-branch pushes | Node.js, Git and GitHub CLI for GitHub protection status |
 | `tools/obsidian-relink.mjs` | Repoints an Obsidian vault plugin path to a selected checkout | Node.js on Windows, macOS, and Linux |
 
 To add a shared helper, add it under `dot_config/kilo/tools/`, test it, then
@@ -551,25 +578,65 @@ available consistently on multiple machines.
 
 ### Commit staged changes
 
-The commit helper accepts single-line message components as arguments, prepares
-the message using a quoted Bash heredoc, and checks it with the shared
-commit-message hook. It does not stage files. First preview and inspect the
-staged diff, author, committer, and exact message:
+The commit helper accepts single-line message components and checks the message
+with the shared commit-message hook. It does not stage files. First inspect the
+staged diff, author and committer separately, then print the exact message:
 
 ```sh
-node ~/.config/kilo/tools/commit.cjs --subject "Improve folder navigation" --overview "Make the folder action easier to find."
+node ~/.config/kilo/tools/commit.cjs --subject "Improve folder navigation" --overview "Make the folder action easier to find." --print-message
 ```
 
 Add a separate `--bullet "..."` for each material change; at least two are
-required when multiple files are staged. After reviewing the preview, repeat
-the same command with `--commit` to commit the staged changes. The helper
-validates again and uses `git commit -F`; normal Git hooks remain enabled.
+required when multiple files are staged. After reviewing the message, repeat
+the same command with `--commit` in place of `--print-message`. The helper
+validates again and uses `git commit -F`; normal Git hooks remain enabled. It
+prints the commit hash, subject and a local report path, or a concise failure.
 Review the staged diff again if it changes between preview and commit.
 
 Run its integration tests from this checkout:
 
 ```sh
 node --test tests/commit.test.cjs
+```
+
+### Reuse checks and plan a push
+
+The ledger stores machine-local logs and records under `~/.cache/kilo/checks`;
+logs can contain check output. It never writes the Git index. Run only
+deterministic checks whose inputs are known, and compare the command on lookup:
+
+```sh
+node ~/.config/kilo/tools/check-ledger.cjs run --name unit -- npm test
+node ~/.config/kilo/tools/check-ledger.cjs lookup --name unit -- npm test
+node ~/.config/kilo/tools/check-ledger.cjs run --name build --artifact main.js -- npm run build
+node ~/.config/kilo/tools/publish.cjs plan --repo /path/to/repo --check unit
+node ~/.config/kilo/tools/publish.cjs push --repo /path/to/repo --check unit
+```
+
+The fingerprint covers the exact command, tracked and non-ignored untracked
+working-tree files, Node/npm, environment, and linked Git package sources under
+`node_modules`. `--input` adds a file or Git checkout; `--artifact` adds a
+generated file whose path and content are checked on lookup. Inputs must match
+before and after the check. A failed rerun removes the old record. The ledger
+does not fingerprint Git history/index state, arbitrary network services, time,
+external tools or installed dependency contents: do not reuse a result when
+such uncaptured inputs can affect it. Directory symlinks tracked by Git are
+unsupported and cause an explicit failure.
+
+`plan` fetches the upstream and shows bounded status, identity origins, hooks,
+signing, outgoing commits, attribution flags and explicitly named check status.
+The agent still determines required checks and reviews actual messages and
+scope. `push` refuses default branches, behind/diverged histories, flagged
+commits, missing specified checks and unpublished local tags or notes. It
+pushes only the current upstream branch and verifies the remote tip. Multiple
+`--repo` arguments are independent: failures produce a nonzero exit while
+other repositories are still attempted. Protected-default administration stays
+with the agent.
+
+Run the helper fixtures from Git Bash:
+
+```sh
+node --test tests/check-ledger.test.cjs tests/publish.test.cjs
 ```
 
 ### Relink an Obsidian plugin

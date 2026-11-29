@@ -11,7 +11,8 @@ const helper = path.resolve(__dirname, '../dot_config/kilo/tools/commit.cjs');
 const hooks = path.resolve(__dirname, '../dot_config/kilo/hooks');
 
 function run(command, args, cwd) {
-    const result = spawnSync(command, args, { cwd, encoding: 'utf8', timeout: 30000 });
+    const env = { ...process.env, TMP: cwd, TEMP: cwd, TMPDIR: cwd };
+    const result = spawnSync(command, args, { cwd, env, encoding: 'utf8', timeout: 30000 });
     if (result.error) throw result.error;
     return result;
 }
@@ -38,16 +39,12 @@ function fixture(callback) {
 
 const args = ['--subject', 'Document the change', '--overview', 'Explain the change in one line.'];
 
-test('previews the staged diff and exact message without committing', () => fixture((dir, git) => {
+test('prints the exact message without committing or dumping the staged diff', () => fixture((dir, git) => {
     const result = run(process.execPath, [
-        helper, '--subject', "Preserve 'quotes' and $HOME", '--overview', 'Keep `backticks` and \\ paths.',
+        helper, '--subject', "Preserve 'quotes' and $HOME", '--overview', 'Keep `backticks` and \\ paths.', '--print-message',
     ], dir);
     assert.equal(result.status, 0, result.stderr);
-    assert.match(result.stdout, /Branch: /);
-    assert.match(result.stdout, /Author: Commit Test/);
-    assert.match(result.stdout, /diff --git a\/first.txt b\/first.txt/);
-    assert.ok(result.stdout.includes("Preserve 'quotes' and $HOME\n\nKeep `backticks` and \\ paths.\n"));
-    assert.match(result.stdout, /Preview only/);
+    assert.equal(result.stdout, "Preserve 'quotes' and $HOME\n\nKeep `backticks` and \\ paths.\n");
     assert.equal(run('git', ['rev-parse', '--verify', 'HEAD'], dir).status, 128);
     assert.match(git('status', '--short'), /^A\s+first\.txt/m);
 }));
@@ -62,6 +59,7 @@ test('rejects newlines, prohibited attribution, and invalid multi-file messages 
     ], dir);
     assert.notEqual(attribution.status, 0);
     assert.match(attribution.stderr, /ATTRIBUTION POLICY REJECTED/);
+    assert.match(attribution.stderr, /Report: /);
 
     fs.writeFileSync(path.join(dir, 'second.txt'), 'second\n');
     git('add', 'second.txt');
@@ -77,6 +75,7 @@ test('commits the exact structured message and keeps Git hooks active', () => fi
     const messageArgs = [...args, '--bullet', 'Add the first item', '--bullet', 'Add the second item'];
     const result = run(process.execPath, [helper, ...messageArgs, '--commit'], dir);
     assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+    assert.match(result.stdout, /^[a-f0-9]+ Document the change\nReport: /);
     assert.equal(git('log', '-1', '--format=%B'), [
         'Document the change', '', 'Explain the change in one line.', '',
         '- Add the first item', '- Add the second item', '', '',
@@ -91,5 +90,7 @@ test('commits the exact structured message and keeps Git hooks active', () => fi
     const rejected = run(process.execPath, [helper, ...args, '--commit'], dir);
     assert.notEqual(rejected.status, 0);
     assert.match(rejected.stderr, /fixture-hook-rejected/);
+    assert.match(rejected.stderr, /exit 1/);
+    assert.match(rejected.stderr, /Report: /);
     assert.match(git('status', '--short'), /^M\s+first\.txt/m);
 }));
