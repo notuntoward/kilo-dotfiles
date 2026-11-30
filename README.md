@@ -245,6 +245,28 @@ directly when directed by a project's `AGENTS.md`.
 
 The Obsidian CLI skill is adapted from [obsidianmd/obsidian-skills](https://github.com/obsidianmd/obsidian-skills) at the commit recorded in its frontmatter. Its [MIT license](dot_agents/skills/obsidian-cli/LICENSE) is included. When updating it, review upstream changes and retain the Windows Git Bash and local safety adaptations.
 
+#### Checking for Obsidian CLI updates
+
+Run this manual check from the chezmoi source directory (requires Node.js,
+GitHub CLI authentication, and network access):
+
+```sh
+node dot_config/kilo/tools/check-obsidian-cli.cjs dot_agents/skills/obsidian-cli/SKILL.md
+```
+
+It compares the upstream skill and the English [official CLI help](https://help.obsidian.md/cli)
+against the commits recorded in the skill's frontmatter. It compares each file's
+content, so unrelated upstream commits do not trigger a review. A change is a
+review prompt, not proof the local skill is incorrect; the check does not edit
+files or run on a schedule. Errors fail the command rather than reporting no changes.
+
+For each changed source, use the printed history and recorded baseline to review
+the changes. Update the skill as appropriate, preserving the local Windows and
+safety adaptations, then advance only the corresponding frontmatter commit to
+the reviewed upstream commit. Rerun the check. Install the updated skill and
+helper with `chezmoi apply`, and verify `chezmoi diff` is empty. The installed
+helper can also check the installed skill: `node ~/.config/kilo/tools/check-obsidian-cli.cjs`.
+
 Edit the source, run `chezmoi apply`, and verify `chezmoi diff` is empty.
 The Perplexity skill uses the harness in the `obsidian-perplexity-saver` checkout;
 it is not a standalone copy of that harness. Its project-level `AGENTS.md`

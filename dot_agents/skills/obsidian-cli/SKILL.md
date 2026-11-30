@@ -4,6 +4,7 @@ license: MIT
 metadata:
   source: https://github.com/obsidianmd/obsidian-skills
   upstream-commit: 9c9560a870fd490b0e1a847f2c8401a50e2d931d
+  upstream-help-commit: 2eaae6f5303539e5126886e426eb7cb4be5703d5
 description: Interact with Obsidian vaults using the Obsidian CLI to read, create, search, and manage notes, tasks, properties, and more. Also supports plugin and theme development with commands to reload plugins, run JavaScript, capture errors, take screenshots, and inspect the DOM. Use when the user asks to interact with their Obsidian vault, manage notes, search vault content, perform vault operations from the command line, or develop and debug Obsidian plugins and themes.
 ---
 
