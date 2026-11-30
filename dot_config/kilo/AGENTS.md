@@ -240,27 +240,21 @@ a guess. Remove temporary diagnostics after they answer the question.
 
 ### Reload an Obsidian plugin during debugging
 
-- After building and verifying the runtime artifact, use the official Obsidian
-  CLI to reload a community plugin: `obsidian plugin:reload id=<plugin-id>`.
-  The required ID is the `id` in the plugin manifest, not its display name.
-- On Windows Git Bash, invoke the CLI redirector explicitly as `Obsidian.com`:
-  `Obsidian.com plugin:reload id=<plugin-id>`. On this setup, bare `obsidian`
-  resolves to the GUI executable instead. Use `Obsidian.com` for other CLI
-  commands too, including vault-targeted reloads and `devtools`.
-- The CLI requires Obsidian installer 1.12.7+ and registration via Settings >
-  General > Command line interface. It connects to a running Obsidian app; a
-  first command can launch the app if it is not running. Do not start it merely
-  to reload a plugin without authorization.
-- Target the intended vault unambiguously. Put `vault=<name-or-id>` before
-  `plugin:reload`, for example `obsidian vault=Notes plugin:reload id=my-plugin`.
-  Without it, the CLI uses the current directory if it is a vault, otherwise the
-  active vault. Do not guess the target or search for vaults; if ambiguous, ask.
-- If CLI reload is unavailable, the documented manual fallback is to toggle the
-  plugin off and on in Settings > Community plugins. Hot-Reload is an optional
-  development plugin, not a prerequisite; do not install it or change vault
-  settings without authorization. `obsidian devtools` opens developer tools.
-  See https://obsidian.md/help/cli and
-  https://docs.obsidian.md/Plugins/Getting+started/Development+workflow.
+- For Obsidian CLI work, use the shared `obsidian-cli` skill when available;
+  it contains the detailed command and debugging workflow. Apply the safety
+  and artifact-verification rules here and in the project instructions.
+- After verifying the built artifact, use `obsidian plugin:reload id=<plugin-id>`
+  with the manifest ID. In Windows Git Bash use `Obsidian.com` for all CLI
+  commands, not bare `obsidian`, which may resolve to the GUI.
+- The CLI requires installer 1.12.7+ and registration in Settings > General >
+  Command line interface. It can launch Obsidian if closed; do not start it
+  merely to reload a plugin without authorization.
+- Target the intended vault unambiguously: put `vault=<name-or-id>` before
+  the command when needed. The default is the current or active vault; do not
+  guess or search for vaults, and ask if the target is ambiguous.
+- If CLI reload is unavailable, toggle the plugin off and on in Settings >
+  Community plugins. Do not install Hot-Reload or change vault settings without
+  authorization. See https://obsidian.md/help/cli.
 
 ### Targeted logs and Obsidian console probes
 

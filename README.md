@@ -241,6 +241,9 @@ directly when directed by a project's `AGENTS.md`.
 | Skill | Source | Installed location |
 |---|---|---|
 | Safe Perplexity userscript debugging | [SKILL.md](dot_agents/skills/perplexity-debugging/SKILL.md) | `~/.agents/skills/perplexity-debugging/SKILL.md` |
+| Obsidian CLI | [SKILL.md](dot_agents/skills/obsidian-cli/SKILL.md) | `~/.agents/skills/obsidian-cli/SKILL.md` |
+
+The Obsidian CLI skill is adapted from [obsidianmd/obsidian-skills](https://github.com/obsidianmd/obsidian-skills) at the commit recorded in its frontmatter. Its [MIT license](dot_agents/skills/obsidian-cli/LICENSE) is included. When updating it, review upstream changes and retain the Windows Git Bash and local safety adaptations.
 
 Edit the source, run `chezmoi apply`, and verify `chezmoi diff` is empty.
 The Perplexity skill uses the harness in the `obsidian-perplexity-saver` checkout;
