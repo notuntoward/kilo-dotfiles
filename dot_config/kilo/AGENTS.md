@@ -124,9 +124,16 @@ separate from instructions and form-field text. Use a copy control when the
 interface provides one; otherwise offer a separate file or selectable block.
 Do not place copyable scripts in a text-only question form.
 
-Never request a file or screenshot in a form that cannot accept attachments.
-Use an attachment-capable interface, or directly instruct the user to attach
-it to their next chat message without an intermediate confirmation turn.
+Use a text-only choice form only when the user can complete the response in
+the form. Its free-text or Other field cannot carry attachments; never ask the
+user to submit a choice first and promise a screenshot or file in a later turn.
+
+If a screenshot, file, or other attachment may be needed to answer, skip the
+choice form and request that the user attach it in their next chat
+message. Include any
+useful context or optional choices in that same request, and say no separate
+confirmation or form submission is needed. If an attachment-capable interface
+is available, use it instead.
 
 ## Rule: Honor explicit task gates, scope, and checkout choices
 
