@@ -231,6 +231,26 @@ test/repro when supported and proportionate. Stop speculating while waiting for
 a result. For desired behavior, ask one focused question instead of implementing
 a guess. Remove temporary diagnostics after they answer the question.
 
+### Reload an Obsidian plugin during debugging
+
+- After building and verifying the runtime artifact, use the official Obsidian
+  CLI to reload a community plugin: `obsidian plugin:reload id=<plugin-id>`.
+  The required ID is the `id` in the plugin manifest, not its display name.
+- The CLI requires Obsidian installer 1.12.7+ and registration via Settings >
+  General > Command line interface. It connects to a running Obsidian app; a
+  first command can launch the app if it is not running. Do not start it merely
+  to reload a plugin without authorization.
+- Target the intended vault unambiguously. Put `vault=<name-or-id>` before
+  `plugin:reload`, for example `obsidian vault=Notes plugin:reload id=my-plugin`.
+  Without it, the CLI uses the current directory if it is a vault, otherwise the
+  active vault. Do not guess the target or search for vaults; if ambiguous, ask.
+- If CLI reload is unavailable, the documented manual fallback is to toggle the
+  plugin off and on in Settings > Community plugins. Hot-Reload is an optional
+  development plugin, not a prerequisite; do not install it or change vault
+  settings without authorization. `obsidian devtools` opens developer tools.
+  See https://obsidian.md/help/cli and
+  https://docs.obsidian.md/Plugins/Getting+started/Development+workflow.
+
 ### Targeted logs and Obsidian console probes
 
 - Prefer existing, authorized read-only app commands or automation tools when they
