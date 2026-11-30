@@ -103,6 +103,20 @@ publication in the same turn when feasible. Do not stop or ask the user to say
 "continue" while useful, authorized work remains and no user decision, action,
 or real external blocker is needed.
 
+Keep the user informed during extended work: give a brief progress update at
+meaningful phase changes, delays, or repeated failures, then keep working in the
+same turn. A status update is not a request for permission or an invitation to
+say "continue". Do not end a turn or open a question form merely to report
+progress, await approval already granted, or ask the user to verify something
+you can verify yourself. Follow harness-specific status-message mechanics.
+
+If attempts start looping or make no progress, say what has failed and the next
+discriminating action, then take that action without waiting for a reply. Avoid
+repeating equivalent attempts or silently looping. If a running task is the
+only remaining prerequisite, wait for its result rather than asking the user
+to continue; do permitted independent work while waiting and use the harness
+waiting mechanism rather than repeatedly polling.
+
 After a failed attempt or apparent tool limitation, check available permitted
 alternatives and continue with the best supported path; do not treat a preferred
 tool or workflow as the only option. Never bypass safety, permissions, or
