@@ -242,10 +242,14 @@ a guess. Remove temporary diagnostics after they answer the question.
 - Use the smallest diagnostic with a unique greppable marker and decision inputs.
   Build/fingerprint runtime-loaded code before requesting reload/reproduction.
   Ask for one bounded action/output, and read it yourself when possible.
-- Prefer an Obsidian read-only developer-console expression (Ctrl+Shift+I) when
-  automated checks cannot observe the needed live state. Return one compact
-  object/array rather than many logs. Name the exact main/pop-out window: each has
-  its own document, DOM and app/window state.
+- Obsidian developer tools are Chromium DevTools built into the app, not a
+  plugin or command-palette command. Focus the relevant Obsidian main/pop-out
+  window and press Ctrl+Shift+I; select Console if needed. If a snapshot or
+  another app has focus, focus Obsidian rather than searching its command palette.
+  Use a read-only console expression when automated checks cannot observe the
+  needed live state. Return one compact object/array rather than many logs. Name
+  the exact main/pop-out window: each has its own document, DOM and app/window
+  state.
 - State preconditions; transient menus/hover state often disappear on console
   focus, so inspect persistent equivalents. Explain how each result decides the
   next step. Do not request a manual console check just for convenience.
