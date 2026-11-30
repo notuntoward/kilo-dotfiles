@@ -236,6 +236,10 @@ a guess. Remove temporary diagnostics after they answer the question.
 - After building and verifying the runtime artifact, use the official Obsidian
   CLI to reload a community plugin: `obsidian plugin:reload id=<plugin-id>`.
   The required ID is the `id` in the plugin manifest, not its display name.
+- On Windows Git Bash, invoke the CLI redirector explicitly as `Obsidian.com`:
+  `Obsidian.com plugin:reload id=<plugin-id>`. On this setup, bare `obsidian`
+  resolves to the GUI executable instead. Use `Obsidian.com` for other CLI
+  commands too, including vault-targeted reloads and `devtools`.
 - The CLI requires Obsidian installer 1.12.7+ and registration via Settings >
   General > Command line interface. It connects to a running Obsidian app; a
   first command can launch the app if it is not running. Do not start it merely
