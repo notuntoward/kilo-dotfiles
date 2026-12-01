@@ -149,6 +149,30 @@ useful context or optional choices in that same request, and say no separate
 confirmation or form submission is needed. If an attachment-capable interface
 is available, use it instead.
 
+## Rule: Guard text entry into live applications
+
+Apply this rule whenever an agent sends text or keystrokes to a running app
+(Computer Use, UI automation, CDP, `obsidian eval` writes), because stray text
+lands silently in whatever has focus and can corrupt user notes or files.
+
+- Before entering text, identify the exact target window and field from a fresh
+  snapshot or read-only probe. If the window, field or focus is uncertain, do
+  not type; take a new snapshot or request one bounded user action.
+- Prefer setting a known field's value directly (for example `setValue` on the
+  element index) over typing into whatever has focus. Send raw keystrokes or
+  `typeText` only to a field verified as focused immediately beforehand.
+- Read the field back after entry and compare it with the intended text. On a
+  mismatch, stop, undo only your own entry when that is safe and certain, and
+  report it; never retry blindly into another field.
+- Never type into a document, note or editor body unless that edit is the task.
+  For vault or file writes, use the application's file APIs, not keystrokes.
+- Before live UI work that could touch a vault or other user data directory,
+  snapshot it with `node ~/.config/kilo/tools/change-audit.cjs snapshot --root
+  "<dir>" --out "<session file>"`. Before finishing, run `change-audit.cjs diff
+  --snapshot "<session file>" --allow "<approved path>"...` and investigate
+  every UNAPPROVED entry; report changes you cannot attribute instead of
+  reverting the user's own edits. Keep snapshots outside the audited directory.
+
 ## Rule: Honor explicit task gates, scope, and checkout choices
 
 Treat the user's explicit instructions about sequence, scope, and workspace as hard

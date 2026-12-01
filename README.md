@@ -595,6 +595,7 @@ installed into `~/.config/kilo/` by `chezmoi apply`.
 | `tools/check-ledger.cjs` | Runs checks and conservatively fingerprints reusable local results | Node.js, Git, npm and Bash |
 | `tools/publish.cjs` | Plans and guards upstream topic-branch pushes | Node.js, Git and GitHub CLI for GitHub protection status |
 | `tools/obsidian-relink.mjs` | Repoints an Obsidian vault plugin path to a selected checkout | Node.js on Windows, macOS, and Linux |
+| `tools/change-audit.cjs` | Snapshots a directory and reports unapproved file changes, to catch stray text entry | Node.js on Windows, macOS, and Linux |
 
 To add a shared helper, add it under `dot_config/kilo/tools/`, test it, then
 commit and push it. Do not place one-off copies in `~/.local/bin/`,
@@ -676,6 +677,24 @@ node ~/.config/kilo/tools/obsidian-relink.mjs --vault /path/to/vault --source /p
 It reuses an existing link name, otherwise uses the manifest id. Pass `--name` to
 choose the folder. On Windows it creates a junction; elsewhere a directory
 symlink. It refuses to delete a real plugin directory.
+
+### Audit a directory for unapproved changes
+
+Before live UI automation that could touch user data, snapshot the directory;
+afterwards, list changes not explicitly approved. Snapshots default to
+`~/.cache/kilo/change-audit/`; `.git` and `node_modules` are skipped:
+
+```sh
+node ~/.config/kilo/tools/change-audit.cjs snapshot --root /path/to/vault --out /path/to/snap.json
+node ~/.config/kilo/tools/change-audit.cjs diff --snapshot /path/to/snap.json --allow Scratch/test.html --allow Drafts/
+```
+
+`diff` compares SHA-256 content, reports added, modified and removed files,
+and exits 1 when any change is unapproved (2 on usage errors). Run its tests:
+
+```sh
+node --test tests/change-audit.test.cjs
+```
 
 ## Enable the Git commit-msg hook
 
