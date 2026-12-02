@@ -124,6 +124,21 @@ explicit task gates. If genuinely blocked, explain the specific blocker and
 request only the action or decision needed to unblock it. Do not stop merely
 to report progress; report it briefly and continue.
 
+A blocker in one task or phase gate does not block the rest by itself. Before
+stopping, enumerate the remaining authorized requirements, prerequisites and
+validation gates; distinguish verified blockers from assumptions. Take the next
+permitted discriminating check for each alleged blocker, then complete every
+independent task and check that can proceed without bypassing a gate. Repeat
+this assessment as results change. For example, an unavailable release
+dependency does not by itself block independent release-material review or
+other remaining validation.
+
+Stop only when all remaining work is complete or each unfinished item has a
+specific verified blocker, required user decision or action, or safety or
+permission boundary. Report the outstanding items, evidence, and exact next
+step; do not describe an unverified assumption as a blocker or treat a
+progress summary as task completion.
+
 Before stopping with an unresolved outcome, identify the next permitted,
 discriminating action and take it. A failed reproduction or unavailable
 preferred tool is not itself a blocker: consider safe alternatives, including
