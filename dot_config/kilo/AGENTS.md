@@ -291,6 +291,60 @@ test/repro when supported and proportionate. Stop speculating while waiting for
 a result. For desired behavior, ask one focused question instead of implementing
 a guess. Remove temporary diagnostics after they answer the question.
 
+### Evidence-first testing and environment mismatches
+
+Apply this procedure to debugging in any repository, not just Obsidian or
+website capture. A green test proves only its assertions under its recorded
+inputs and environment; it does not overrule a failure in the user's app.
+
+1. Separate evidence: source/build identity, the artifact on disk, the artifact
+   actually loaded, a passing fixture and a working user outcome are different
+   claims. Inspect the reported output read-only and verify the exact missing
+   behavior or persisted result, not only a success message or file size.
+2. On the first disagreement between a passing test and the user's outcome,
+   stop speculative fix/recheck cycles. State competing explanations and choose
+   one bounded discriminating observation of the failing operation. Use existing
+   read-only probes first; add targeted diagnostics only for remaining unknowns.
+3. Compare relevant runtime versions, configuration, profiles, input shape,
+   lifecycle/timing, focus/visibility and geometry. Record test-only flags,
+   mocks, cached resources and skipped checks. Test conveniences may suppress
+   the failure; omit the relevant convenience for the focused repro rather
+   than making the test app a copy of the user's private environment.
+4. Turn the observed condition into a small deterministic regression with
+   synthetic inputs where possible. Verify the expected pre-fix failure using
+   the existing expected-failure procedure; infrastructure errors do not count.
+   Reproducing a condition does not prove an unobserved internal cause.
+5. Assert the required output at the right boundary: persisted bytes, decoded
+   pixels in the relevant visual region, focus/navigation state or the actual
+   integration response. Preparation errors, missing output and skipped visual
+   checks must not masquerade as successful completion. Check preservation of
+   existing behavior alongside the fix, not only the newly added marker/state.
+6. Iterate with the cheapest focused test/repro and fast artifact build. Run
+   required final checks once after the last affected edit and reuse unchanged
+   evidence. If automated checks still cannot establish the user's outcome,
+   request one bounded user action, then inspect the newly produced result
+   read-only. Do not declare a real-session discrepancy fixed solely from a
+   disposable test; report unavailable evidence and remaining gates honestly.
+7. Correlate diagnostics by operation ID, artifact revision and stage, and
+   forward events from guest/worker/plugin contexts to the observable host.
+   Bound and redact logs; never include secrets or private content. Export
+   in-memory evidence outside user data before reload/restart clears it. An
+   empty buffer is unavailable evidence, not proof no events occurred.
+   Remove temporary instrumentation or obtain agreement to retain it, restore
+   temporary runtime state, and record checks, limitations and cleanup.
+
+### Disposable application integration tests
+
+When an application-level repro is needed, prefer an existing isolated harness
+with a temporary profile/user-data directory and synthetic data. Verify its
+loaded artifact and runtime version; use loopback-only automation endpoints.
+Never repoint runtime links, import personal browser sessions or run automated
+regressions against the user's real vault/profile. Cleanup may stop only the
+processes the test started and remove only its explicitly resolved temp paths.
+Use separately authorized read-only real-session diagnostics when isolation
+cannot answer the question. These rules do not require installing a harness
+or browser for docs-only tasks or projects that do not need app-level tests.
+
 ### Reload an Obsidian plugin during debugging
 
 - For Obsidian CLI work, use the shared `obsidian-cli` skill when available;
