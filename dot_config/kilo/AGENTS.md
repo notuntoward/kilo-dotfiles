@@ -333,6 +333,13 @@ inputs and environment; it does not overrule a failure in the user's app.
    Remove temporary instrumentation or obtain agreement to retain it, restore
    temporary runtime state, and record checks, limitations and cleanup.
 
+8. For drag-and-drop interactions, distinguish candidate/hover/preview feedback
+   from an accepted drop. Exercise pointer down, movement and release for each
+   supported target type; assert which exact target is committed and verify the
+   resulting persisted data or behavior. Include nearby nested targets and
+   ineligible small descendants. A tinted or outlined candidate is not proof
+   the release was accepted or that the intended element was changed.
+
 ### Disposable application integration tests
 
 When an application-level repro is needed, prefer an existing isolated harness
