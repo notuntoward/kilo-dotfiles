@@ -340,6 +340,18 @@ inputs and environment; it does not overrule a failure in the user's app.
    ineligible small descendants. A tinted or outlined candidate is not proof
    the release was accepted or that the intended element was changed.
 
+9. For visual fixes, separate persisted state from final painted appearance.
+   A saved color, class, stylesheet string or one computed background does not
+   prove the user sees that color. Test real generated styles with relevant
+   host/theme rules, hover/active states and competing layers such as note
+   anchor tints and backlink/search highlights, not only a standalone control.
+   Assert the visible result in the relevant screenshot/pixel region or with
+   a probe that accounts for the active paint layers, alongside saved state.
+   Record omitted host rules or overlays as fixture limitations; their absence
+   cannot prove a real-app fix. Turn observed host/state conflicts into focused
+   regressions that fail without the fix, then verify the repaired appearance
+   in the reported app state after reload or explicitly leave that check pending.
+
 ### Disposable application integration tests
 
 When an application-level repro is needed, prefer an existing isolated harness
