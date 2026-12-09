@@ -352,6 +352,16 @@ inputs and environment; it does not overrule a failure in the user's app.
    regressions that fail without the fix, then verify the repaired appearance
    in the reported app state after reload or explicitly leave that check pending.
 
+10. Drive the same input path the user used (hover, click, hotkey, command),
+   not an internal entry point; alternate triggers can skip the side effects
+   that cause the bug. An element existing, a class being applied or an
+   animation being registered does not prove a visible effect: sample the
+   computed or painted result at the relevant moment (for example opacity at
+   animation phases, outlines on every fragment). When the user reports no
+   visible change after green tests, treat the tests as faulty first: find
+   which assertion passed while the reported behavior persisted, and make it
+   fail the way the user's screenshot does before changing source again.
+
 ### Disposable application integration tests
 
 When an application-level repro is needed, prefer an existing isolated harness
