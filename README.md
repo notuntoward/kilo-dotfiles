@@ -605,7 +605,9 @@ available consistently on multiple machines.
 ### Commit staged changes
 
 The commit helper accepts single-line message components and checks the message
-with the shared commit-message hook. It does not stage files. First inspect the
+with the shared commit-message hook. It does not stage files. A resolved merge
+may be committed even when its resulting tree matches the current branch; an
+ordinary empty commit and unresolved conflicts are rejected. First inspect the
 staged diff, author and committer separately, then print the exact message:
 
 ```sh

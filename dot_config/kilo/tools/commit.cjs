@@ -71,7 +71,14 @@ function main() {
         + (options.bullets.length ? `\n${options.bullets.map((bullet) => `- ${bullet}`).join('\n')}\n` : '');
     const git = (...args) => checked('git', args);
     const root = git('rev-parse', '--show-toplevel').trim();
-    if (!git('diff', '--cached', '--name-only', '-z')) throw new Error('No staged changes to commit.');
+    if (git('ls-files', '--unmerged', '-z')) throw new Error('Unresolved merge conflicts.');
+    if (!git('diff', '--cached', '--name-only', '-z')) {
+        const mergeHead = run('git', ['rev-parse', '--quiet', '--verify', 'MERGE_HEAD']);
+        if (mergeHead.status === 1) throw new Error('No staged changes to commit.');
+        if (mergeHead.status !== 0) {
+            throw new Error(`git rev-parse failed (exit ${mergeHead.status ?? mergeHead.signal}).\n${mergeHead.stderr || mergeHead.stdout}`);
+        }
+    }
 
     const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kilo-commit-'));
     const messageFile = path.join(tempDir, 'message.txt');

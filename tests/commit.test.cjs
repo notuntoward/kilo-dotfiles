@@ -94,3 +94,64 @@ test('commits the exact structured message and keeps Git hooks active', () => fi
     assert.match(rejected.stderr, /Report: /);
     assert.match(git('status', '--short'), /^M\s+first\.txt/m);
 }));
+
+
+test('commits resolved empty-tree merges without bypassing hooks', () => fixture((dir, git) => {
+    const commit = () => {
+        const result = run(process.execPath, [helper, ...args, '--commit'], dir);
+        assert.equal(result.status, 0, result.stdout + '\n' + result.stderr);
+    };
+    commit();
+    const baseBranch = git('branch', '--show-current').trim();
+    const baseTree = git('rev-parse', 'HEAD^{tree}').trim();
+    git('switch', '-c', 'topic');
+    fs.writeFileSync(path.join(dir, 'temporary.txt'), 'temporary\n');
+    git('add', 'temporary.txt');
+    commit();
+    fs.unlinkSync(path.join(dir, 'temporary.txt'));
+    git('add', '-u');
+    commit();
+    git('switch', baseBranch);
+    git('merge', '--no-ff', '--no-commit', 'topic');
+
+    const preview = run(process.execPath, [helper, ...args, '--print-message'], dir);
+    assert.equal(preview.status, 0, preview.stderr);
+    assert.equal(preview.stdout, 'Document the change\n\nExplain the change in one line.\n');
+
+    const rejectingHooks = path.join(dir, 'merge-rejecting-hooks');
+    fs.mkdirSync(rejectingHooks);
+    fs.writeFileSync(path.join(rejectingHooks, 'pre-commit'), '#!/bin/sh\necho merge-hook-rejected >&2\nexit 1\n', { mode: 0o755 });
+    git('config', 'core.hooksPath', rejectingHooks);
+    const rejected = run(process.execPath, [helper, ...args, '--commit'], dir);
+    assert.notEqual(rejected.status, 0);
+    assert.match(rejected.stderr, /merge-hook-rejected/);
+    git('config', 'core.hooksPath', hooks);
+    commit();
+    assert.equal(git('rev-parse', 'HEAD^{tree}').trim(), baseTree);
+    assert.equal(git('rev-list', '--parents', '-n', '1', 'HEAD').trim().split(' ').length, 3);
+
+    const empty = run(process.execPath, [helper, ...args, '--commit'], dir);
+    assert.notEqual(empty.status, 0);
+    assert.match(empty.stderr, /No staged changes to commit/);
+}));
+
+test('rejects unresolved merge conflicts before previewing a message', () => fixture((dir, git) => {
+    const commit = () => {
+        const result = run(process.execPath, [helper, ...args, '--commit'], dir);
+        assert.equal(result.status, 0, result.stderr);
+    };
+    commit();
+    const baseBranch = git('branch', '--show-current').trim();
+    git('switch', '-c', 'topic');
+    fs.writeFileSync(path.join(dir, 'first.txt'), 'topic\n');
+    git('add', 'first.txt');
+    commit();
+    git('switch', baseBranch);
+    fs.writeFileSync(path.join(dir, 'first.txt'), 'base\n');
+    git('add', 'first.txt');
+    commit();
+    assert.notEqual(run('git', ['merge', 'topic'], dir).status, 0);
+    const result = run(process.execPath, [helper, ...args, '--print-message'], dir);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /Unresolved merge conflicts/);
+}));
