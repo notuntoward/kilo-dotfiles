@@ -374,6 +374,34 @@ Use separately authorized read-only real-session diagnostics when isolation
 cannot answer the question. These rules do not require installing a harness
 or browser for docs-only tasks or projects that do not need app-level tests.
 
+### Browser test ownership and cleanup
+
+- Run automated browser checks headlessly by default (for Playwright scripts,
+  set `headless: true` explicitly). Use a visible browser only when the test
+  needs visible interaction or the user requests it; do not open one merely
+  to render a fixture or take a screenshot.
+- Keep one browser tool family per test. VS Code's integrated browser tools
+  (`openBrowserPage`, `runPlaywrightCode`, `screenshotPage`) and a separate
+  Playwright MCP server do not share pages or ownership. Do not call another
+  provider's resize, tab-list, or inspection tools to control an existing page:
+  even an inspection call can launch another browser at `about:blank`.
+- Before launch, identify how that provider closes the exact page, context,
+  or browser the test will own. Track every created handle. In scripts, use
+  `try/finally` to await `context.close()` and `browser.close()` for owned
+  resources, including after failed assertions, timeouts, and screenshots.
+- Before finishing browser work, close every test-owned page and every
+  test-owned browser/context through its owning provider. For a dedicated
+  Playwright MCP browser, use its browser-close operation. When attached to
+  the user's existing browser, close only pages/contexts created for the test;
+  never close the user's tabs, shared browser, or unrelated processes.
+- Navigating to `about:blank`, hiding/minimizing a window, or deleting a fixture
+  is NOT cleanup. Verify the close operation completed without reopening the
+  browser to inspect it: some tab-list/read tools automatically launch again.
+  If closure cannot be verified or the provider exposes no safe close action,
+  report the exact remaining resource and the limitation; do not claim cleanup
+  succeeded. Do not kill browser processes by name or alter global browser
+  configuration to hide leftover windows or restore-session prompts.
+
 ### Reload an Obsidian plugin during debugging
 
 - For Obsidian CLI work, use the shared `obsidian-cli` skill when available;
