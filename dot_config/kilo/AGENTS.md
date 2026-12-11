@@ -380,6 +380,23 @@ or browser for docs-only tasks or projects that do not need app-level tests.
   set `headless: true` explicitly). Use a visible browser only when the test
   needs visible interaction or the user requests it; do not open one merely
   to render a fixture or take a screenshot.
+- Headless must apply to the FIRST browser launch, including tool setup.
+  Playwright MCP `browser_run_code` / `browser_run_code_unsafe` can create a
+  default headed browser and `about:blank` page BEFORE invoking the callback;
+  launching another browser with `headless: true` inside it is too late. Do not
+  call browser tools merely to probe capabilities or obtain `browserType()`.
+  Use MCP only when its startup configuration is already verified headless
+  (for example its supported `--headless` option), or visible UI is required.
+- For fixture rendering and noninteractive checks, prefer standalone Playwright
+  from the approved direct shell. Resolve an existing project/tool installation
+  without invoking browser MCP; do not add a project dependency just for this.
+  Launch with `chromium.launch({ headless: true })` before creating any context
+  or page. If its bundled headless-shell executable is missing, use an available
+  installed browser channel, for example `{ headless: true, channel: "msedge" }`
+  on Windows; never fall back to headed mode. Keep the temporary profile and
+  `try/finally` cleanup below. If no permitted headless route exists, report
+  the missing prerequisite rather than opening a blocking window. Do not
+  change MCP configuration or browser/profile settings without authorization.
 - Keep one browser tool family per test. VS Code's integrated browser tools
   (`openBrowserPage`, `runPlaywrightCode`, `screenshotPage`) and a separate
   Playwright MCP server do not share pages or ownership. Do not call another
